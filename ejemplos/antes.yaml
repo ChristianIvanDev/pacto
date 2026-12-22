@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: Tienda de barrio
+  version: 1.4.0
+servers:
+  - url: https://api.tienda.test/v1
+paths:
+  /pedidos:
+    get:
+      operationId: listarPedidos
+      parameters:
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/Estado' } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Los pedidos
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Pedido' } }
+    post:
+      operationId: crearPedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoNuevo' }
+      responses:
+        '201':
+          description: El pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+  /pedidos/{id}:
+    get:
+      operationId: verPedido
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: El pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+        '404': { description: No existe }
+    delete:
+      operationId: borrarPedido
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Borrado }
+components:
+  schemas:
+    Estado: { type: string, enum: [pendiente, pagado, enviado] }
+    PedidoNuevo:
+      type: object
+      required: [producto, cantidad]
+      properties:
+        producto: { type: string }
+        cantidad: { type: integer, minimum: 1 }
+        nota: { type: string, maxLength: 500 }
+    Pedido:
+      type: object
+      required: [id, estado, total]
+      properties:
+        id: { type: string }
+        estado: { $ref: '#/components/schemas/Estado' }
+        total: { type: number }
+        nota: { type: string }

@@ -1,0 +1,29 @@
+name: Pacto
+description: Compara dos versiones de tu OpenAPI y detiene la entrega si un cambio rompe a quien ya usa la API.
+author: Christian Ivan Espinoza Gaytan
+branding:
+  icon: git-pull-request
+  color: green
+inputs:
+  antes:
+    description: La especificación publicada. Un archivo o «revisión:archivo», como origin/main:openapi.yaml.
+    required: true
+  despues:
+    description: La especificación nueva.
+    required: true
+  falla-con:
+    description: 'Desde qué nivel falla: rompe, cuidado o nunca.'
+    default: rompe
+  ignorar:
+    description: Reglas que no cuentan, separadas por comas. Con «regla@lugar» se ignora solo ahí.
+    default: ''
+outputs:
+  rompen:
+    description: Cuántos cambios rompen.
+  cuidado:
+    description: Cuántos piden cuidado.
+  version:
+    description: 'Qué parte de la versión toca subir: mayor, menor, parche o ninguna.'
+runs:
+  using: node24
+  main: accion/pacto.mjs

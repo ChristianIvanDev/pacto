@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Tienda de barrio
+  version: 1.5.0
+servers:
+  - url: https://api.tienda.test/v1
+paths:
+  /pedidos:
+    get:
+      operationId: listarPedidos
+      parameters:
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/Estado' } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: desde, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Los pedidos
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Pedido' } }
+    post:
+      operationId: crearPedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoNuevo' }
+      responses:
+        '201':
+          description: El pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+  /pedidos/{pedidoId}:
+    get:
+      operationId: verPedido
+      parameters:
+        - { name: pedidoId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: El pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+        '404': { description: No existe }
+components:
+  schemas:
+    Estado: { type: string, enum: [pendiente, pagado, enviado, devuelto] }
+    PedidoNuevo:
+      type: object
+      required: [producto, cantidad, direccion]
+      properties:
+        producto: { type: string }
+        cantidad: { type: integer, minimum: 1 }
+        direccion: { type: string }
+        nota: { type: string, maxLength: 1000 }
+    Pedido:
+      type: object
+      required: [id, estado]
+      properties:
+        id: { type: string }
+        estado: { $ref: '#/components/schemas/Estado' }
+        total: { type: string }
+        nota: { type: string }
+        guia: { type: string, nullable: true }
