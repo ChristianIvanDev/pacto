@@ -1,3 +1,5 @@
+<img src="public/favicon.svg" width="72" height="72" alt="">
+
 # Pacto
 
 **¿Este cambio rompe a quien ya usa tu API?** Pacto compara dos versiones de una especificación OpenAPI y te dice qué se rompe, a quién le pasa y qué número de versión toca.
